@@ -1,0 +1,19 @@
+[package]
+name = "project_yumo"
+version = "0.0.1"
+edition = "2024"
+
+[dependencies]
+bevy = { version = "0.20.1", features = ["2d", "audio", "ui", "vorbis", "bevy_dev_tools"], default-features = false }
+
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = true
