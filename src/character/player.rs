@@ -1,6 +1,12 @@
 use bevy::{curve::JumpAt::Start, prelude::*};
 
-use crate::{camera::MainCursorWorldPosition, character::player};
+use crate::{
+    camera::MainCursorWorldPosition,
+    character::{
+        movement::{PlayerAttribute, PlayerVelocity},
+        player,
+    },
+};
 
 pub struct PlayerPlugin;
 
@@ -31,7 +37,7 @@ fn setup_player(
         Vec2::new(player_size, -player_size) - pivot,
     );
     println!("{:?}", triangle);
-    let player_entity = commands
+    let player_sprite_entity = commands
         .spawn((
             Player,
             Transform::from_xyz(0.0, 0.0, 0.0),
@@ -42,15 +48,17 @@ fn setup_player(
     let player_hitbox_entity = commands
         .spawn((
             PlayerHitbox,
-            Transform::from_xyz(0.0, 0.0, 0.0),
+            Transform::from_xyz(0.0, 0.0, 1.0),
             Mesh2d(meshes.add(Circle::new(player_size / 5.0))),
             MeshMaterial2d(materials.add(Color::Srgba(Srgba::WHITE))),
+            PlayerVelocity(Vec2::ZERO),
+            PlayerAttribute::TEST1,
         ))
         .id();
 
     commands
-        .entity(player_entity)
-        .add_child(player_hitbox_entity);
+        .entity(player_hitbox_entity)
+        .add_child(player_sprite_entity);
 }
 
 fn prank_player(

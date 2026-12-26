@@ -5,7 +5,13 @@ use bevy::{
 };
 
 mod character;
-use character::player;
+use character::*;
+
+mod enemy;
+use enemy::*;
+
+mod test;
+use test::*;
 
 mod system;
 use system::*;
@@ -27,8 +33,10 @@ fn main() {
             global: true,
             default_color: Color::Srgba(ORANGE),
         })
-        .add_plugins(player::PlayerPlugin)
-        .add_plugins(camera::CameraPlugin)
+        .add_plugins(character::CharacterPlugin)
+        .add_plugins(system::SystemPlugin)
+        .add_plugins(enemy::EnemyPlugin)
+        .add_plugins(test::TestingPlugin)
         .add_systems(Startup, my_setup)
         .run();
 }

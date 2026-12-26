@@ -1,8 +1,11 @@
 use bevy::{
     camera::{Viewport, visibility::RenderLayers},
-    color::palettes::css::WHITE,
+    color::palettes::css::{PINK, WHITE},
     prelude::*,
+    window::WindowResized,
 };
+
+use crate::system::{CameraSystemSet, PLAYFIELD_AREA};
 
 pub struct CameraPlugin;
 
@@ -11,16 +14,16 @@ impl Plugin for CameraPlugin {
         app.insert_resource(MainCursorWorldPosition::default())
             .insert_resource(MainCursorScreenPosition::default())
             .insert_resource(ClearColor(Color::srgba(0.1, 0.1, 0.1, 1.0)))
-            .add_systems(Startup, setup_camera)
-            .add_systems(Update, (get_mouse_position, draw_grid));
+            .add_systems(Startup, setup_camera.in_set(CameraSystemSet::Spawn))
+            .add_systems(Update, (get_mouse_position, draw_gizmos, on_window_resize));
     }
 }
 
 #[derive(Component)]
-struct WorldCamera;
+pub struct WorldCamera;
 
 #[derive(Component)]
-struct WindowCamera;
+pub struct WindowCamera;
 
 // World
 #[derive(Resource, Default)]
@@ -51,6 +54,13 @@ fn setup_camera(mut commands: Commands, window: Single<&Window>) {
             ..default()
         },
         Transform::from_xyz(0.0, 0.0, 0.0),
+        Projection::from(OrthographicProjection {
+            scaling_mode: bevy::camera::ScalingMode::FixedVertical {
+                viewport_height: 720.0,
+            },
+            scale: 1.0,
+            ..OrthographicProjection::default_2d()
+        }),
     ));
 
     commands.spawn((
@@ -69,12 +79,38 @@ fn setup_camera(mut commands: Commands, window: Single<&Window>) {
     // window camera
 }
 
-fn draw_grid(mut gizmos: Gizmos) {
+fn upate_world_viewport() {}
+
+fn on_window_resize(
+    mut resized_reader: MessageReader<WindowResized>,
+    window: Single<&Window>,
+    mut camera_query: Single<&mut Camera, With<WorldCamera>>,
+) {
+    for event in resized_reader.read() {
+        // println!("resized and: {} {} {}", event.height, event.width,event.window)
+        let window_size = window.resolution.physical_size().as_vec2();
+        let world_viewport_size = Vec2::new(window_size.x * 0.5, window_size.y).as_uvec2();
+        let world_viewport = Some(Viewport {
+            physical_position: UVec2::ZERO,
+            physical_size: world_viewport_size,
+            ..default()
+        });
+        let mut world_camera = &mut camera_query;
+        world_camera.viewport = world_viewport;
+    }
+}
+
+fn draw_gizmos(mut gizmos: Gizmos) {
     gizmos.grid_2d(
         Isometry2d::IDENTITY,
         UVec2::new(10, 10),
         Vec2::splat(100.0),
         Color::BLACK,
+    );
+    gizmos.rect_2d(
+        Isometry2d::IDENTITY,
+        Vec2::new(PLAYFIELD_AREA.x, PLAYFIELD_AREA.y),
+        PINK,
     );
 }
 
