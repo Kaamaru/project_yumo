@@ -6,6 +6,7 @@ use crate::{
         movement::{PlayerAttribute, PlayerVelocity},
         player,
     },
+    system::RenderingSequence,
 };
 
 pub struct PlayerPlugin;
@@ -29,6 +30,15 @@ fn setup_player(
     mut materials: ResMut<Assets<ColorMaterial>>,
 ) {
     info!("Yo");
+    let rendering_sequence_hitbox = RenderingSequence::PlayerHitBox;
+    let spawn_position_hitbox = Vec3::new(0.0, 0.0, rendering_sequence_hitbox.as_z());
+    let rendering_sequence_sprite = RenderingSequence::PlayerSprite;
+    let spawn_position_sprite = Vec3::new(
+        0.0,
+        0.0,
+        rendering_sequence_sprite.as_z_from_parent(rendering_sequence_hitbox),
+    );
+
     let player_size = 25.0;
     let pivot = Vec2::new(0.0, player_size * -0.5) * 0.0;
     let triangle = Triangle2d::new(
@@ -40,7 +50,8 @@ fn setup_player(
     let player_sprite_entity = commands
         .spawn((
             Player,
-            Transform::from_xyz(0.0, 0.0, 0.0),
+            RenderingSequence::PlayerSprite,
+            Transform::from_translation(spawn_position_sprite),
             Mesh2d(meshes.add(triangle)),
             MeshMaterial2d(materials.add(Color::Srgba(Srgba::rgba_u8(255, 0, 0, 255)))),
         ))
@@ -48,7 +59,8 @@ fn setup_player(
     let player_hitbox_entity = commands
         .spawn((
             PlayerHitbox,
-            Transform::from_xyz(0.0, 0.0, 1.0),
+            RenderingSequence::PlayerHitBox,
+            Transform::from_translation(spawn_position_hitbox),
             Mesh2d(meshes.add(Circle::new(player_size / 5.0))),
             MeshMaterial2d(materials.add(Color::Srgba(Srgba::WHITE))),
             PlayerVelocity(Vec2::ZERO),

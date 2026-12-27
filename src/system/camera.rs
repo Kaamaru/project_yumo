@@ -112,6 +112,7 @@ fn draw_gizmos(mut gizmos: Gizmos) {
         Vec2::new(PLAYFIELD_AREA.x, PLAYFIELD_AREA.y),
         PINK,
     );
+    
 }
 
 fn update_world_viewport(
