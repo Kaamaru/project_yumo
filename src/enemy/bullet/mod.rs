@@ -2,17 +2,22 @@ use bevy::prelude::*;
 pub mod basic;
 use basic::update_basic;
 
+use crate::system::spatialgrid::*;
+
 pub struct EnemyBulletPlugin;
 
 impl Plugin for EnemyBulletPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, (update_basic).chain());
+        app.add_systems(Update, (update_bullet_spatialgridmap, update_basic).chain());
         //     .add_systems(Update, prank_player);
     }
 }
 #[derive(Component)]
-
 pub struct BasicBullet;
+#[derive(Component)]
+pub struct BulletEntity;
+#[derive(Component)]
+pub struct EnemyBulletEntity;
 #[derive(Component)]
 pub struct BasicBulletAttribute {
     pub speed: f32,
@@ -39,4 +44,21 @@ impl BasicBulletAttribute {
     //         Vec2::NEG_Y
     //     }
     // };
+}
+
+// re-assign each bullets to spatgridmap
+fn update_bullet_spatialgridmap(
+    spatialgridmap_resource: Res<SpatialGridMap>,
+    bullet_query: Query<(&Transform, Entity), With<BulletEntity>>,
+) {
+    let grid_size = spatialgridmap_resource.grid_size;
+    let grid_dimension = spatialgridmap_resource.grid_dimension;
+    for (transform, entity) in bullet_query.iter() {
+        let bucket_coords = spatial_grid_world_position_bucket(
+            grid_size,
+            transform.translation.xy(),
+            grid_dimension,
+        );
+        let vecvec_index = spatial_grid_uvec2_to_vecvec(bucket_coords, grid_dimension);
+    }
 }

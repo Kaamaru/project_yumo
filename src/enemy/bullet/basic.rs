@@ -4,9 +4,7 @@ use bevy::{
 };
 
 use crate::{
-    character::movement::PlayerPostition,
-    enemy::bullet::{BasicBullet, BasicBulletAttribute},
-    system::PLAYFIELD_AREA,
+    character::movement::PlayerPostition, enemy::bullet::{BasicBullet, BasicBulletAttribute, BulletEntity, EnemyBulletEntity}, system::{PLAYFIELD_AREA, RenderingSequence},
 };
 
 pub fn spawn_basic_onkeypress(
@@ -28,16 +26,20 @@ pub fn spawn_basic(
     meshes: &mut ResMut<Assets<Mesh>>,
     materials: &mut ResMut<Assets<ColorMaterial>>,
 ) {
-    let spawn_position = Vec2::new(player_positon.x, 300.0);
+    let rendering_sequence = RenderingSequence::Bullet;
+    let spawn_position = Vec3::new(player_positon.x, 300.0, rendering_sequence.as_z());
     let attribute = BasicBulletAttribute::TEST1;
     let bullet_size = attribute.size;
     let new_bullet_entity = commands
         .spawn((
-            Transform::from_translation(spawn_position.extend(0.0)),
+            rendering_sequence,
+            Transform::from_translation(spawn_position),
             attribute,
             Mesh2d(meshes.add(Circle::new(bullet_size))),
             MeshMaterial2d(materials.add(Color::Srgba(WHITE))),
             BasicBullet,
+            BulletEntity,
+            EnemyBulletEntity,
         ))
         .id();
 }
