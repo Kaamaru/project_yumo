@@ -19,12 +19,18 @@ pub struct SpatialGridMap {
     pub grid_size: Vec2,
     pub grid_dimension: UVec2,
     pub grid_origin: Vec2,
-    pub collider_map: Vec<Entity>,
+    // * INDEX<BUCKET<ENTITY>>
+    pub collider_map: Vec<Vec<Entity>>,
 }
 impl SpatialGridMap {
     pub fn new(playfield_area: Vec2, grid_dimension: UVec2) -> Self {
         // empty map lolll
-        let vecvec: Vec<Entity> = Vec::new();
+        let cell_count = grid_dimension.element_product() as usize;
+        
+        // populate with bucket vectors
+        let vecvec: Vec<Vec<Entity>> = (0..cell_count).map(|_| Vec::new()).collect();
+
+        // let vecvec: Vec<Vec<Entity>> = vec![Vec::new()];
         let grid_size = playfield_area / grid_dimension.as_vec2();
         let grid_origin = playfield_area * -0.5;
         return Self {
@@ -56,12 +62,13 @@ fn draw_spatial_grid(
     let grid_dimension = spatialgridmap_resource.grid_dimension;
     let bucketed_player_cellpos =
         spatial_grid_world_position_bucket(grid_size, player_position_resource.0, grid_dimension);
-    // * PASSED
-    println!("{}", bucketed_player_cellpos);
+    // // * PASSED
+    // println!("{}", bucketed_player_cellpos);
 
     let neighbor_indices =
         spatial_grid_get_neighbor_indices_from_coordinate(bucketed_player_cellpos, grid_dimension);
-    println!("{:?}", neighbor_indices);
+    // // * PASSED
+    // println!("{:?}", neighbor_indices);
 
     for i in 0..neighbor_indices.1 {
         let new_world_pos: Vec2 = grid_origin

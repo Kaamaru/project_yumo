@@ -3,10 +3,11 @@ use bevy::{curve::JumpAt::Start, prelude::*};
 use crate::{
     camera::MainCursorWorldPosition,
     character::{
-        movement::{PlayerAttribute, PlayerVelocity},
+        movement::{PlayerAttribute, PlayerPostition, PlayerVelocity},
         player,
     },
-    system::RenderingSequence,
+    enemy::bullet::BulletEntity,
+    system::{RenderingSequence, spatialgrid::*},
 };
 
 pub struct PlayerPlugin;
@@ -14,7 +15,7 @@ pub struct PlayerPlugin;
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, setup_player)
-            .add_systems(Update, prank_player);
+            .add_systems(Update, (report_bullet, report_nearby_bullet).chain());
     }
 }
 
@@ -73,25 +74,64 @@ fn setup_player(
         .add_child(player_sprite_entity);
 }
 
-fn prank_player(
-    mut meshes: ResMut<Assets<Mesh>>,
-    world_cursor_pos: Res<MainCursorWorldPosition>,
-    mut player_query: Query<(&mut Mesh2d, &mut Transform), With<Player>>,
+fn report_nearby_bullet(
+    spatialgridmap_resource: Res<SpatialGridMap>,
+    player_position_resource: Res<PlayerPostition>,
+    bullet_query: Query<&Transform, With<BulletEntity>>,
+    mut commands: Commands
 ) {
-    for (mut triangle_mesh, mut player_transform) in player_query {
-        // //Chnage vertices
-        // let player_size = 100.0;
-        // let triangle = Triangle2d::new(
-        //     Vec2::new(world_cursor_pos.0.x, world_cursor_pos.0.y),
-        //     Vec2::new(-player_size, -player_size),
-        //     Vec2::new(player_size, -player_size),
-        // );
-        // triangle_mesh.0 = meshes.add(triangle);
+    let grid_size = spatialgridmap_resource.grid_size;
 
-        // //rotate
-        // let to_player = (world_cursor_pos.0 - player_transform.translation.xy()).normalize();
+    let grid_origin = spatialgridmap_resource.grid_origin;
+    let grid_dimension = spatialgridmap_resource.grid_dimension;
+    let vecvec = &spatialgridmap_resource.collider_map;
+    // let player_neighbor_cells =  ;
+    let player_neighbor_cells = spatial_grid_get_neighbor_indices_from_coordinate(
+        spatial_grid_world_position_bucket(grid_size, player_position_resource.0, grid_dimension),
+        grid_dimension,
+    );
 
-        // let rotate_to_player = Quat::from_rotation_arc(Vec3::Y, to_player.extend(0.0));
-        // player_transform.rotation = rotate_to_player;
+    for i in 0..player_neighbor_cells.1 {
+        let bucket_index = player_neighbor_cells.0[i as usize];
+        let bucket = &vecvec[bucket_index as usize];
+        if !bucket.is_empty() {
+            // println!("{:?}", bucket);
+            bucket.iter().for_each(|&entity| {
+                if let Ok(bullet_transform) = bullet_query.get(entity) {
+                    let distance =
+                        (player_position_resource.0 - bullet_transform.translation.xy()).length();
+                    // println!("{}", distance);
+                    if distance < 10.0  {
+                        println!("Skill Issue!!!");
+                        commands.entity(entity).despawn();
+                    }
+                }
+            });
+        }
     }
+}
+
+fn report_bullet(spatialgridmap_resource: Res<SpatialGridMap>) {
+    let vecvec = &spatialgridmap_resource.collider_map;
+    let mut bullets_seen: Vec<Entity> = Vec::new();
+
+    // for bucket_i in 0..vecvec.iter().count() {
+    //     if !vecvec[bucket_i].is_empty() {
+    //         println! {"{} = {:?}",bucket_i,vecvec[bucket_i]}
+    //     }
+    //     // bullets_seen.extend_from_slice(bucket);
+    // }
+    // if !bullets_seen.is_empty() {
+    //     println!("{:?}", bullets_seen);
+    // }
+
+    // for bucket in vecvec {
+    //     if !bucket.is_empty() {
+    //         println! {"{:?}",bucket}
+    //     }
+    //     bullets_seen.extend_from_slice(bucket);
+    // }
+    // if !bullets_seen.is_empty() {
+    //     println!("{:?}", bullets_seen);
+    // }
 }

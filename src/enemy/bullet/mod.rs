@@ -48,17 +48,25 @@ impl BasicBulletAttribute {
 
 // re-assign each bullets to spatgridmap
 fn update_bullet_spatialgridmap(
-    spatialgridmap_resource: Res<SpatialGridMap>,
+    mut spatialgridmap_resource: ResMut<SpatialGridMap>,
     bullet_query: Query<(&Transform, Entity), With<BulletEntity>>,
 ) {
     let grid_size = spatialgridmap_resource.grid_size;
     let grid_dimension = spatialgridmap_resource.grid_dimension;
-    for (transform, entity) in bullet_query.iter() {
+    spatialgridmap_resource
+        .collider_map
+        .iter_mut()
+        .for_each(|bucket| {
+            bucket.clear();
+        });
+    for (transform, bullet_entity) in bullet_query.iter() {
         let bucket_coords = spatial_grid_world_position_bucket(
             grid_size,
             transform.translation.xy(),
             grid_dimension,
         );
-        let vecvec_index = spatial_grid_uvec2_to_vecvec(bucket_coords, grid_dimension);
+        let bucket_vecvec_index = spatial_grid_uvec2_to_vecvec(bucket_coords, grid_dimension);
+
+        spatialgridmap_resource.collider_map[bucket_vecvec_index as usize].push(bullet_entity);
     }
 }
