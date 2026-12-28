@@ -1,13 +1,10 @@
 use bevy::{curve::JumpAt::Start, prelude::*};
 
 use crate::{
-    camera::MainCursorWorldPosition,
-    character::{
+    camera::MainCursorWorldPosition, character::{
         movement::{PlayerAttribute, PlayerPostition, PlayerVelocity},
         player,
-    },
-    enemy::bullet::BulletEntity,
-    system::{RenderingSequence, spatialgrid::*},
+    }, enemy::bullet::{BulletEntity, EnemyBulletEntity}, system::{RenderingSequence, spatialgrid::*},
 };
 
 pub struct PlayerPlugin;
@@ -20,10 +17,10 @@ impl Plugin for PlayerPlugin {
 }
 
 #[derive(Component)]
-pub struct Player;
+pub struct PlayerEntity;
 
 #[derive(Component)]
-pub struct PlayerHitbox;
+pub struct PlayerHitboxEntity;
 
 fn setup_player(
     mut commands: Commands,
@@ -50,7 +47,7 @@ fn setup_player(
     println!("{:?}", triangle);
     let player_sprite_entity = commands
         .spawn((
-            Player,
+            PlayerEntity,
             RenderingSequence::PlayerSprite,
             Transform::from_translation(spawn_position_sprite),
             Mesh2d(meshes.add(triangle)),
@@ -59,7 +56,7 @@ fn setup_player(
         .id();
     let player_hitbox_entity = commands
         .spawn((
-            PlayerHitbox,
+            PlayerHitboxEntity,
             RenderingSequence::PlayerHitBox,
             Transform::from_translation(spawn_position_hitbox),
             Mesh2d(meshes.add(Circle::new(player_size / 5.0))),
@@ -77,8 +74,8 @@ fn setup_player(
 fn report_nearby_bullet(
     spatialgridmap_resource: Res<SpatialGridMap>,
     player_position_resource: Res<PlayerPostition>,
-    bullet_query: Query<&Transform, With<BulletEntity>>,
-    mut commands: Commands
+    bullet_query: Query<&Transform, With<EnemyBulletEntity>>,
+    mut commands: Commands,
 ) {
     let grid_size = spatialgridmap_resource.grid_size;
 
@@ -101,7 +98,7 @@ fn report_nearby_bullet(
                     let distance =
                         (player_position_resource.0 - bullet_transform.translation.xy()).length();
                     // println!("{}", distance);
-                    if distance < 10.0  {
+                    if distance < 10.0 {
                         println!("Skill Issue!!!");
                         commands.entity(entity).despawn();
                     }

@@ -1,17 +1,32 @@
 use bevy::prelude::*;
 pub mod basic;
+pub mod ringattack;
+pub mod sweepattack;
 use basic::update_basic;
 
-use crate::system::spatialgrid::*;
+use crate::{enemy::bullet::{ringattack::press_to_basic_circle, sweepattack::{on_sweepattack_spawn, tick_basic_sweepattack}}, system::spatialgrid::*};
 
 pub struct EnemyBulletPlugin;
 
 impl Plugin for EnemyBulletPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, (update_bullet_spatialgridmap, update_basic).chain());
-        //     .add_systems(Update, prank_player);
+        app.add_systems(Update, (update_bullet_spatialgridmap, update_basic).chain())
+            .add_systems(Update, press_to_basic_circle)
+            .add_systems(Update, tick_basic_sweepattack)
+            .add_observer(on_sweepattack_spawn);
     }
 }
+
+#[derive(Debug)]
+
+pub enum AttackSkillType {
+    BasicCircle1,
+    BasicSweep1,
+}
+
+#[derive(Component, Debug)]
+pub struct AttackSkillList(pub Vec<AttackSkillType>);
+
 #[derive(Component)]
 pub struct BasicBullet;
 #[derive(Component)]
@@ -34,6 +49,24 @@ impl BasicBulletAttribute {
         direction: Vec2::NEG_Y,
         size: 5.0,
         acceleration: -100.0,
+        growth: 0.9,
+    };
+
+    pub const BASIC_CIRCLE: Self = Self {
+        speed: 300.0,
+        base_speed: 500.0,
+        direction: Vec2::NEG_Y,
+        size: 5.0,
+        acceleration: -40.0,
+        growth: 0.9,
+    };
+
+    pub const BASIC_SWEEP: Self = Self {
+        speed: 300.0,
+        base_speed: 500.0,
+        direction: Vec2::NEG_Y,
+        size: 5.0,
+        acceleration: -40.0,
         growth: 0.9,
     };
 

@@ -29,10 +29,10 @@ fn main() {
             }),
             Wireframe2dPlugin::default(),
         ))
-        .insert_resource(Wireframe2dConfig {
-            global: true,
-            default_color: Color::Srgba(ORANGE),
-        })
+        // .insert_resource(Wireframe2dConfig {
+        //     global: true,
+        //     default_color: Color::Srgba(ORANGE),
+        // })
         .add_plugins(character::CharacterPlugin)
         .add_plugins(system::SystemPlugin)
         .add_plugins(enemy::EnemyPlugin)

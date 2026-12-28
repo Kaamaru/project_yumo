@@ -1,5 +1,5 @@
 use crate::{
-    character::player::{Player, PlayerHitbox},
+    character::player::{PlayerEntity, PlayerHitboxEntity},
     system::PLAYFIELD_AREA,
 };
 use bevy::prelude::*;
@@ -48,7 +48,7 @@ impl Default for PlayerAttribute {
 }
 
 fn move_basic(
-    mut player_query: Query<(&PlayerAttribute, &mut PlayerVelocity), With<PlayerHitbox>>,
+    mut player_query: Query<(&PlayerAttribute, &mut PlayerVelocity), With<PlayerHitboxEntity>>,
     keyboard_input: Res<ButtonInput<KeyCode>>,
 ) {
     // info!("{}", &player_query.iter().count());
@@ -78,7 +78,7 @@ fn move_basic(
 }
 
 fn move_basic_apply(
-    mut player_query: Query<(&mut Transform, &mut PlayerVelocity), With<PlayerHitbox>>,
+    mut player_query: Query<(&mut Transform, &mut PlayerVelocity), With<PlayerHitboxEntity>>,
     time: Res<Time>,
     mut player_position_resouce : ResMut<PlayerPostition>
 ) {

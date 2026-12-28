@@ -37,7 +37,9 @@ pub enum RenderingSequence {
     EnemySprite,
     Bullet,
     SpecialBullet,
+    EnemyHitBox,
     PlayerHitBox,
+    
 }
 impl RenderingSequence {
     pub const LAYER_STEP: f32 = 10.0;
