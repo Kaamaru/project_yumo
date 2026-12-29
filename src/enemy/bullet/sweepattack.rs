@@ -1,4 +1,4 @@
-use std::f32::consts::PI;
+use std::{f32::consts::PI, time::Duration};
 
 use bevy::{
     color::palettes::css::{PURPLE, WHITE},
@@ -19,17 +19,23 @@ pub struct BasicSweepAttackAttribute {
     pub bullets_remaining: u32,
 }
 
+#[derive(Debug)]
+pub struct BasicSweepAttackConfig {
+    pub angle_size: f32,
+    pub shoot_duration: Duration,
+    pub count: u32,
+}
 //  s = vt
 
 impl BasicSweepAttackAttribute {
-    pub fn new(angle_size: f32, shoot_duration: f32, count: u32) -> Self {
+    pub fn new(angle_size: f32, shoot_duration: Duration, count: u32) -> Self {
         let sweep_angle = angle_size;
         let sweep_angle_step = if count > 1 {
             angle_size / (count - 1) as f32
         } else {
             0.0
         };
-        let interval = shoot_duration / count as f32;
+        let interval = shoot_duration.as_secs_f32() / count as f32;
         let shoot_timer = Timer::from_seconds(interval, TimerMode::Repeating);
         let bullets_remaining = count;
         Self {
@@ -42,7 +48,7 @@ impl BasicSweepAttackAttribute {
 
     pub fn from_shoot_speed(angle_size: f32, shoot_speed: f32, count: u32) -> Self {
         let shoot_duration = count as f32 / shoot_speed;
-        BasicSweepAttackAttribute::new(angle_size, shoot_duration, count)
+        BasicSweepAttackAttribute::new(angle_size, Duration::from_secs_f32(shoot_duration), count)
     }
 }
 

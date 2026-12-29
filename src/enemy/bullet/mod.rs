@@ -1,10 +1,18 @@
+use std::time::Duration;
+
 use bevy::prelude::*;
 pub mod basic;
 pub mod ringattack;
 pub mod sweepattack;
 use basic::update_basic;
 
-use crate::{enemy::bullet::{ringattack::press_to_basic_circle, sweepattack::{on_sweepattack_spawn, tick_basic_sweepattack}}, system::spatialgrid::*};
+use crate::{
+    enemy::bullet::{
+        ringattack::press_to_basic_circle,
+        sweepattack::{BasicSweepAttackAttribute, on_sweepattack_spawn, tick_basic_sweepattack},
+    },
+    system::spatialgrid::*,
+};
 
 pub struct EnemyBulletPlugin;
 
@@ -20,12 +28,44 @@ impl Plugin for EnemyBulletPlugin {
 #[derive(Debug)]
 
 pub enum AttackSkillType {
+    Cooldown {
+        cooldown_duration: Duration,
+    },
     BasicCircle1,
-    BasicSweep1,
+    BasicSweep1 {
+        angle_size: f32,
+        shoot_duration: Duration,
+        count: u32,
+    },
+}
+
+impl AttackSkillType {
+    pub fn new_basicsweep1(angle_size: f32, shoot_duration: Duration, count: u32) -> Self {
+        Self::BasicSweep1 {
+            angle_size,
+            shoot_duration,
+            count,
+        }
+    }
+
+    pub fn new_cooldown_secs(cooldown_duration_secs: f32) -> Self {
+        Self::Cooldown {
+            cooldown_duration: Duration::from_secs_f32(cooldown_duration_secs),
+        }
+    }
 }
 
 #[derive(Component, Debug)]
-pub struct AttackSkillList(pub Vec<AttackSkillType>);
+pub struct AttackSkillSequence {
+    pub steps: Vec<AttackSkillType>,
+    pub index: usize,
+}
+
+impl AttackSkillSequence {
+    pub fn new(steps: Vec<AttackSkillType>) -> Self {
+        Self { steps, index: 0 }
+    }
+}
 
 #[derive(Component)]
 pub struct BasicBullet;

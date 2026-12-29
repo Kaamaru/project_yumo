@@ -1,10 +1,12 @@
+use std::{f32::consts::FRAC_PI_2, time::Duration};
+
 use bevy::prelude::*;
 
 use crate::{
     enemy::{
         EnemyAttribute, EnemyEntity, EnemyHitBoxEntity,
-        bullet::{AttackSkillList, AttackSkillType},
-        shooter::SkillShootingTimer,
+        bullet::{AttackSkillSequence, AttackSkillType, sweepattack::BasicSweepAttackAttribute},
+        shooter::{SkillShootingState, SkillShootingTimer},
     },
     system::RenderingSequence,
 };
@@ -32,6 +34,15 @@ pub fn spawn_dude1(
             MeshMaterial2d(materials.add(Color::Srgba(Srgba::rgba_u8(255, 0, 0, 255)))),
         ))
         .id();
+
+    let skillattack_sequence = vec![
+        AttackSkillType::new_basicsweep1(90.0_f32.to_radians(), Duration::from_secs_f32(1.0), 20),
+        AttackSkillType::new_cooldown_secs(0.25),
+        AttackSkillType::new_basicsweep1(120.0_f32.to_radians(), Duration::from_secs_f32(1.0), 20),
+        AttackSkillType::new_cooldown_secs(0.25),
+        AttackSkillType::new_basicsweep1(150.0_f32.to_radians(), Duration::from_secs_f32(1.0), 20),
+    ];
+
     let enemy_hitbox_entity = commands
         .spawn((
             EnemyHitBoxEntity,
@@ -41,12 +52,8 @@ pub fn spawn_dude1(
             // MeshMaterial2d(materials.add(Color::Srgba(Srgba::WHITE))),
             MeshMaterial2d(materials.add(Color::srgba(0.0, 0.0, 0.0, 0.0))),
             EnemyAttribute::DUDE1,
-            SkillShootingTimer(Timer::from_seconds(3.0, TimerMode::Repeating)),
-            AttackSkillList(vec![
-                AttackSkillType::BasicSweep1,
-                AttackSkillType::BasicCircle1,
-                AttackSkillType::BasicSweep1,
-            ]),
+            SkillShootingState::Active,
+            AttackSkillSequence::new(skillattack_sequence),
         ))
         .id();
 
